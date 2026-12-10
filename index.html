@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F7F6F3">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>True Hue</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--wall:#F7F6F3;--ink:#1a1a1a;--mute:#8a8780;--line:#d9d6cf;--you:#9C7F73;--ease:cubic-bezier(.16,1,.3,1)}
+:root{color-scheme:light;--wall:#F7F6F3;--ink:#1a1a1a;--mute:#8a8780;--line:#d9d6cf;--para:#555;--glass:rgba(247,246,243,.82);--amb:#c4c0b8;--you:#9C7F73;--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box}
+/* dark: follows the device theme (gallery after hours) */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--wall:#131312;--ink:#EDEBE6;--mute:#7d7a73;--line:#2b2a27;--para:#a9a69f;--glass:rgba(19,19,18,.78);--amb:#3a3833;color-scheme:dark}}
+:root[data-theme=dark]{--wall:#131312;--ink:#EDEBE6;--mute:#7d7a73;--line:#2b2a27;--para:#a9a69f;--glass:rgba(19,19,18,.78);--amb:#3a3833;color-scheme:dark}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--wall)}
 body{margin:0;background:var(--wall);color:var(--ink);font-family:Inter,-apple-system,system-ui,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* One fixed screen, never scrolls. --chrome is the height reserved for header, footer and scale. */
@@ -44,7 +49,7 @@ body:not(.loaded) .placard{display:none}
 .placard{grid-column:3;grid-row:1;justify-self:start;width:210px;font-size:11.5px;line-height:1.55;border-top:1px solid var(--ink);padding-top:10px}
 .placard b{display:block;font-weight:500;font-size:13px}
 .placard i{display:block;color:var(--mute);font-style:normal}
-.placard p{margin:10px 0 0;color:#555}
+.placard p{margin:10px 0 0;color:var(--para)}
 .placard{position:relative}
 .placard .chip{position:absolute;right:0;top:-7px;width:13px;height:13px;box-shadow:0 0 0 3px var(--wall)}
 .placard .hx{font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.01em}
@@ -99,7 +104,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink
 footer a.off{opacity:.35;pointer-events:none}
 #status{color:var(--mute)}
 input[type=file]{display:none}
-.switch{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:9;display:flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(247,246,243,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:opacity .8s ease,transform .8s var(--ease)}
+.switch{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:9;display:flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:opacity .8s ease,transform .8s var(--ease)}
 .scaled .switch{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .switch .pill{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:999px;background:var(--ink);transition:left .55s var(--ease),width .55s var(--ease)}
 .switch button{position:relative;z-index:1;display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--mute);font:500 12px/1 Inter,sans-serif;letter-spacing:.01em;padding:9px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .45s ease}
@@ -237,7 +242,9 @@ function cellChar(i,t,k,r){
 // Drawn on a canvas (not <pre>) so every browser, Safari included, gets the exact same grid,
 // and so each character in the light beam can carry its own color.
 const ac=$('#asc'),ax=ac.getContext('2d');let AW=0;
-const INK='#1a1a1a',AMB='#c4c0b8',BEAM_CHARS='%#*'; // beam edge → core
+let INK='#1a1a1a',AMB='#c4c0b8';const BEAM_CHARS='%#*';
+const readTheme=()=>{const v=getComputedStyle(document.documentElement);INK=v.getPropertyValue('--ink').trim()||INK;AMB=v.getPropertyValue('--amb').trim()||AMB};readTheme();
+{const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?mq.addEventListener('change',readTheme):mq.addListener(readTheme);new MutationObserver(readTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})} // beam edge → core
 function fitAscii(){const w=$('#art').clientWidth,d=Math.min(3,devicePixelRatio||1);if(!w)return;AW=w;
   ac.width=Math.round(w*d);ac.height=Math.round(w*d);ax.setTransform(ac.width/w,0,0,ac.height/w,0,0);lastA=0}
 // Aurora: a soft color field drifts slowly behind the light beam
